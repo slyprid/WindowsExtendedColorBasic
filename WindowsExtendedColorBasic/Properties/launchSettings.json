@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "WindowsExtendedColorBasic (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "WindowsExtendedColorBasic (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
