@@ -1,6 +1,9 @@
-﻿using Microsoft.UI.Xaml;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
 using System;
-using Microsoft.Extensions.DependencyInjection;
+using WindowsExtendedColorBasic.Core.Basic;
+using WindowsExtendedColorBasic.Core.Console;
+using WindowsExtendedColorBasic.Core.Graphics;
 using WindowsExtendedColorBasic.Services;
 using WindowsExtendedColorBasic.Views;
 
@@ -22,6 +25,11 @@ namespace WindowsExtendedColorBasic
         private static IServiceProvider ConfigureServices()
         {
             var services = new ServiceCollection();
+                        
+            // Core services
+            services.AddSingleton<IConsoleSink, ConsoleBuffer>();
+            services.AddSingleton<IGraphicsDevice, GraphicsDevice>();
+            services.AddSingleton<IBasicInterpreter, BasicInterpreter>();
 
             // Windows / app services
             services.AddSingleton<MainWindow>();

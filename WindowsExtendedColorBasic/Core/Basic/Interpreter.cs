@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using WindowsExtendedColorBasic.UI;
 
-namespace WindowsExtendedColorBasic.Basic
+namespace WindowsExtendedColorBasic.Core.Basic
 {
     public class Interpreter
     {

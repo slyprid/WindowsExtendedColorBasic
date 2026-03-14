@@ -1,34 +1,30 @@
+using Microsoft.Graphics.Canvas.UI.Xaml;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
-using WindowsExtendedColorBasic.Basic;
+using WindowsExtendedColorBasic.Core.Graphics;
 using WindowsExtendedColorBasic.ViewModels;
 
 namespace WindowsExtendedColorBasic.Views
 {
     public sealed partial class MainPage : Page
     {
-        public MainViewModel ViewModel { get; }
-
-        private Interpreter _interpreter;
-
+        private readonly MainViewModel _vm;
+        private readonly IGraphicsDevice _gfx;
+        
         public MainPage()
         {
             InitializeComponent();
-            ViewModel = App.GetService<MainViewModel>();
-            _interpreter = new Interpreter(Screen);
+
+            _vm = App.GetService<MainViewModel>();
+            _gfx = App.GetService<IGraphicsDevice>();
+            DataContext = _vm;
+
+            _gfx.FrameInvalidated += (_, _) => Canvas.Invalidate();
         }
 
-
-        private void Input_KeyDown(object sender, KeyRoutedEventArgs e)
+        private void Canvas_Draw(CanvasControl sender, CanvasDrawEventArgs args)
         {
-            if (e.Key == Windows.System.VirtualKey.Enter)
-            {
-                string code = Input.Text;
-                Screen.WriteLine($"> {code}");
-                _interpreter.Execute(code);
-                Input.Text = "";
-            }
+            _gfx.Render(args.DrawingSession, (float)sender.ActualWidth, (float)sender.ActualHeight);
         }
-
     }
 }

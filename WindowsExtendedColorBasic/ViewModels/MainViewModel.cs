@@ -1,46 +1,80 @@
-﻿using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using WindowsExtendedColorBasic.Core.Basic;
+using WindowsExtendedColorBasic.Core.Console;
 using WindowsExtendedColorBasic.Services;
 
 namespace WindowsExtendedColorBasic.ViewModels
 {
-    public partial class MainViewModel(ILogService log) : ObservableObject
+    public partial class MainViewModel : ObservableObject
     {
-        [ObservableProperty]
-        private bool _isBusy;
+
+        private readonly IBasicInterpreter _interpreter;
+        private readonly IConsoleSink _console;
+
+        private bool CanRun() => _cts is null;
+        private bool CanStop() => _cts is not null;
+        private CancellationTokenSource? _cts;
 
         [ObservableProperty]
-        private string _output = "";
+        private string sourceText = "10 CLS\r\n"
+            + "20 COLOR 4\r\n"
+            + "30 LINE 10,10,310,10\r\n"
+            + "40 CIRCLE 160,90,50\r\n"
+            + "50 PRINT \"HELLO FROM BASIC\"\r\n"
+            + "60 END";
 
+        [ObservableProperty] private string outputText = "";
+        [ObservableProperty] private string status = "Ready";
 
-        [RelayCommand]
-        private async Task RunAsync()
+        public MainViewModel(IBasicInterpreter interpreter, IConsoleSink console)
         {
-            IsBusy = true;
+            _interpreter = interpreter;
+            _console = console;
 
-            //AppendLine($"Starting export...");
-            //AppendLine($"Destination: {DestinationDirectory}");
-            //AppendLine($"Platform: {SelectedPlatform}");
-            //AppendLine($"Type: {SelectedType}");
-
-            //// fake work
-            //for (int i = 1; i <= 10; i++)
-            //{
-            //    await Task.Delay(150);
-            //    Progress = i * 10;
-            //    AppendLine($"Progress: {Progress}%");
-            //}
-
-            ///AppendLine("Done.");
-            IsBusy = false;
+            _console.Updated += (_, _) => OutputText = _console.GetText();
         }
 
-        private void AppendLine(string line)
+        [RelayCommand(CanExecute = nameof(CanRun))]
+        private async Task Run()
         {
-            log.Write(line);
-            Output += line + "\r\n";
+            Status = "Running…";
+            _console.Clear();
+            _cts = new CancellationTokenSource();
+
+            try
+            {
+                await _interpreter.RunAsync(SourceText, _cts.Token);
+                Status = "Done";
+            }
+            catch (OperationCanceledException)
+            {
+                Status = "Stopped";
+            }
+            catch (System.Exception ex)
+            {
+                _console.WriteLine($"?ERROR: {ex.Message}");
+                Status = "Error";
+            }
+            finally
+            {
+                _cts?.Dispose();
+                _cts = null;
+                RunCommand.NotifyCanExecuteChanged();
+                StopCommand.NotifyCanExecuteChanged();
+            }
         }
+
+
+        [RelayCommand(CanExecute = nameof(CanStop))]
+        private void Stop()
+        {
+            _cts?.Cancel();
+        }
+
 
     }
 }

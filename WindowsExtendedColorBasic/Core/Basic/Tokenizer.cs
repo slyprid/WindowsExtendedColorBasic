@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace WindowsExtendedColorBasic.Basic
+namespace WindowsExtendedColorBasic.Core.Basic
 {
     public enum TokenType
     {
